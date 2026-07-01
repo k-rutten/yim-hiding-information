@@ -44,39 +44,56 @@
     <script type="text/babel">
         const { useState, useEffect } = React;
 
-        // Data model
+        // Data model — velden strikt gealigneerd met YIM-productie-entities (zie Excel matrix)
         const personData = {
-            personal: {
+            // Person entity
+            persoon: {
                 firstName: "Jan",
-                lastName: "de Vries",
-                email: "jan.devries@example.nl",
-                phone: "+31 6 1234 5678",
-                dateOfBirth: "1985-03-15",
-                bsn: "123456789",
-                nationality: "Nederlandse",
-                address: "Kerkstraat 123, 3011 AB Rotterdam"
+                lastNamePrefix: "de",
+                lastName: "Vries",
+                initials: "J.M.",
+                fullName: "Jan Marcel de Vries",
+                personRole: "Medewerker",
+                languageCode: "nl-NL",
+                emailAddress: "jan.devries@shell.nl",
+                phoneNumber: "+31 6 1234 5678",
+                dateOfBirth: "14-07-1987",
+                state: "Active",
+                personnelNumber: "EMP-2024-08712"
             },
-            employment: {
-                company: "ABC Bouw B.V.",
-                kvkNumber: "12345678",
-                employeeNumber: "EMP-2024-001",
-                function: "Projectleider",
-                department: "Bouw & Onderhoud",
-                contractType: "Vast contract",
-                startDate: "2023-01-15"
+            // Address subfields (per Excel: 4 subvelden voor composite)
+            adres: {
+                streetAddress: "Universitydr 1226",
+                postalCode: "3072 RD",
+                locality: "Rotterdam",
+                countryCode: "NL"
             },
-            compliance: {
-                vca: { status: "Geldig", expiryDate: "2025-12-31", number: "VCA-2024-1234" },
-                vog: { status: "Geldig", expiryDate: "2026-03-15", number: "VOG-2023-5678" },
-                safety: { status: "Voltooid", completionDate: "2024-01-10" },
-                covid: { status: "Voltooid", date: "2023-09-20" }
+            // Company (werkgever + hoofdaannemer)
+            werkgever: {
+                name: "ABC Bouw B.V.",
+                mainContractor: "Shell Nederland B.V.",
+                chamberOfCommerceNumber: "24123456",
+                vatRegistrationNumber: "NL123456789B01"
             },
-            access: {
-                sites: ["Shell Pernis", "Shell Moerdijk", "Hoofdkantoor Rotterdam"],
-                zones: ["Productie Area A", "Kantoor", "Parkeerterrein"],
-                cardNumber: "CARD-2024-001234",
-                validUntil: "2025-12-31",
-                lastAccess: "2025-02-03 08:45"
+            // JobFunction
+            functie: {
+                name: "Onderhoudsmonteur"
+            },
+            // PersonAuthorization
+            autorisatie: {
+                source: "JobFunction",
+                scheduleType: "Permanent",
+                scheduleFrom: "01-02-2025",
+                scheduleTo: "31-12-2026",
+                approvedBy: "Sanne K.",
+                approvedOn: "04-04-2025"
+            },
+            // Dossier documenten (Excel: VCA / BHV / Werkvergunning / A1)
+            dossier: {
+                vca: { geldigTot: "13-03-2028" },
+                bhv: { geldigTot: "19-09-2026" },
+                werkvergunning: { geldigTot: "14-03-2027" },
+                a1: { geldigTot: "31-12-2026" }
             }
         };
 
@@ -101,49 +118,49 @@
             {
                 id: 'standard',
                 name: 'Standaard inzage',
-                description: 'Basis- en werkgerelateerde velden, gevoelige data verborgen',
+                description: 'Werkgerelateerde velden zichtbaar, adres/ID alleen aanwezig-status',
                 canReveal: true,
                 dataGroups: {
-                    identity: 'show', contact_work: 'show', address: 'hidden',
-                    government_id: 'hidden', compliance: 'show', hours: 'show',
-                    employment: 'show', access: 'hidden'
+                    identity: 'show', contact_work: 'show', address: 'present',
+                    government_id: 'present', compliance: 'show', hours: 'show',
+                    employment: 'show', access: 'present'
                 },
                 dossierComponents: {
-                    foto: 'show', identificatie_locatie: 'show', identificatie_bsn: 'hidden',
-                    posted_worker: 'show', sociale_lasten: 'hidden',
+                    foto: 'show', identificatie_locatie: 'show', identificatie_bsn: 'present',
+                    posted_worker: 'show', sociale_lasten: 'present',
                     gewerkte_uren: 'show', vca_certificaten: 'show'
                 }
             },
             {
                 id: 'operational',
                 name: 'Operationele inzage',
-                description: 'Basisidentificatie, compliance en uren',
+                description: 'Balie/locatiemanager: identiteit + geldigheid-status voor toegangsbeslissing',
                 canReveal: false,
                 dataGroups: {
-                    identity: 'show', contact_work: 'hidden', address: 'hidden',
-                    government_id: 'hidden', compliance: 'show', hours: 'show',
-                    employment: 'hidden', access: 'show'
+                    identity: 'show', contact_work: 'present', address: 'hidden',
+                    government_id: 'present', compliance: 'show', hours: 'present',
+                    employment: 'present', access: 'show'
                 },
                 dossierComponents: {
-                    foto: 'show', identificatie_locatie: 'hidden', identificatie_bsn: 'hidden',
-                    posted_worker: 'hidden', sociale_lasten: 'hidden',
-                    gewerkte_uren: 'show', vca_certificaten: 'show'
+                    foto: 'show', identificatie_locatie: 'present', identificatie_bsn: 'present',
+                    posted_worker: 'present', sociale_lasten: 'hidden',
+                    gewerkte_uren: 'present', vca_certificaten: 'show'
                 }
             },
             {
                 id: 'minimal',
                 name: 'Minimale inzage',
-                description: 'Alleen naam en VCA-certificaten',
+                description: 'Alleen naam zichtbaar, overige compliance alleen aanwezig-status',
                 canReveal: false,
                 dataGroups: {
                     identity: 'show', contact_work: 'hidden', address: 'hidden',
-                    government_id: 'hidden', compliance: 'hidden', hours: 'hidden',
+                    government_id: 'hidden', compliance: 'present', hours: 'hidden',
                     employment: 'hidden', access: 'hidden'
                 },
                 dossierComponents: {
-                    foto: 'hidden', identificatie_locatie: 'hidden', identificatie_bsn: 'hidden',
+                    foto: 'present', identificatie_locatie: 'hidden', identificatie_bsn: 'hidden',
                     posted_worker: 'hidden', sociale_lasten: 'hidden',
-                    gewerkte_uren: 'hidden', vca_certificaten: 'show'
+                    gewerkte_uren: 'hidden', vca_certificaten: 'present'
                 }
             }
         ];
@@ -578,16 +595,28 @@
                 return '••••••••';
             };
 
-            const DataField = ({ label, value, sensitive, fieldId, groupId }) => {
+            const DataField = ({ label, value, sensitive, fieldId, groupId, present }) => {
                 // Check visibility based on active concept
-                const baseVisible = concept === 'A'
-                    ? (profile?.dataGroups[groupId] === 'show')
-                    : (role.categories?.[groupId] === true);
+                const groupMode = concept === 'A'
+                    ? (profile?.dataGroups[groupId] || 'hidden')
+                    : (role.categories?.[groupId] === true ? 'show' : 'hidden');
+                const baseVisible = groupMode !== 'hidden';
+                const isPresent = groupMode === 'present';
                 const isHardBlocked = concept === 'E' && viewerContext === 'cross_company' && HARD_BLOCKED.categories.has(groupId);
                 const isScopeBlocked = concept === 'C' && viewerContext === 'cross_company' && role.scopePerLevel && (role.scopePerLevel[CATEGORY_MIN_LEVEL[groupId] || 1] === 'own_company');
                 const isBlocked = isHardBlocked || isScopeBlocked;
                 const isVisible = baseVisible && !isBlocked;
-                if (!isVisible && !isBlocked) return null;
+                // Verbergen-render per Excel kolom C: •••• als waarde (row blijft renderen)
+                if (!isVisible && !isBlocked) return (
+                    <div className="flex justify-between items-start py-3 border-b border-yim-100 last:border-0">
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm text-yim-600 opacity-70 w-36">{label}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-yim-300">••••</span>
+                        </div>
+                    </div>
+                );
                 if (isBlocked) return (
                     <div className="flex justify-between items-start py-3 border-b border-yim-100 last:border-0">
                         <div className="flex items-center gap-2">
@@ -601,55 +630,46 @@
                 );
                 if (!isVisible) return null;
 
-                const fieldKey = `${groupId}.${fieldId}`;
-                const isRevealed = revealedFields[fieldKey];
-                const displayValue = maskSensitiveValue(value, sensitive, isRevealed);
-                const isMasked = sensitive && !isRevealed;
-                const canRevealField = canReveal && isMasked;
+                if (isPresent) {
+                    const presentText = present || `${label} aanwezig`;
+                    return (
+                        <div className="flex justify-between items-start py-3 border-b border-yim-100 last:border-0">
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm text-yim-600 opacity-70 w-36">{label}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm font-medium text-blue-600">{presentText}</span>
+                            </div>
+                        </div>
+                    );
+                }
 
+                // Tonen-mode per Excel: altijd volledige waarde. Geen partial-mask.
                 return (
-                    <div className="flex justify-between items-start py-3 border-b border-yim-100 last:border-0 group">
+                    <div className="flex justify-between items-start py-3 border-b border-yim-100 last:border-0">
                         <div className="flex items-center gap-2">
                             <span className="text-sm text-yim-600 opacity-70 w-36">{label}</span>
-                            {isMasked && (
-                                <svg className="w-3.5 h-3.5 text-yim-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                </svg>
-                            )}
-                            {isRevealed && (
-                                <span className="flex items-center gap-1 text-xs text-yim-green">
-                                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                    </svg>
-                                    5s
-                                </span>
-                            )}
                         </div>
                         <div className="flex items-center gap-2">
-                            <span className={`text-sm font-medium ${isMasked ? 'text-yim-300' : 'text-yim-600'}`}>
-                                {displayValue}
-                            </span>
-                            {canRevealField && (
-                                <button
-                                    onClick={() => handleReveal(fieldKey, groupId, label, value)}
-                                    className="opacity-0 group-hover:opacity-100 transition-opacity px-2 py-1 text-xs font-medium text-yim-500 hover:text-yim-600 hover:bg-yim-50 rounded"
-                                    title="Toon gedurende 5 seconden"
-                                >
-                                    Toon
-                                </button>
-                            )}
+                            <span className="text-sm font-medium text-yim-600">{value}</span>
                         </div>
                     </div>
                 );
             };
 
-            const VisibilityBadge = ({ visible }) => {
-                return visible ? (
+            const VisibilityBadge = ({ visible, state }) => {
+                const s = state || (visible ? 'show' : 'hidden');
+                if (s === 'show') return (
                     <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-yim-green/10 text-yim-green border border-yim-green/30">
                         Zichtbaar
                     </span>
-                ) : (
+                );
+                if (s === 'present') return (
+                    <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                        Aanwezig
+                    </span>
+                );
+                return (
                     <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-yim-50 text-yim-600 opacity-70 border border-yim-200">
                         Verborgen
                     </span>
@@ -659,7 +679,7 @@
             const DataSection = ({ title, groups, icon, children }) => {
                 // Section is hidden if ALL its data groups are hidden
                 const hasVisibleGroup = concept === 'A'
-                    ? groups.some(g => profile?.dataGroups[g] === 'show')
+                    ? groups.some(g => profile?.dataGroups[g] && profile.dataGroups[g] !== 'hidden')
                     : groups.some(g => role.categories?.[g] === true);
                 const allHardBlocked = concept === 'E' && viewerContext === 'cross_company' && groups.every(g => HARD_BLOCKED.categories.has(g));
                 const someHardBlocked = concept === 'E' && viewerContext === 'cross_company' && groups.some(g => HARD_BLOCKED.categories.has(g));
@@ -908,7 +928,7 @@
                                                 <div className="text-xs font-medium text-yim-600 opacity-70 mb-2">
                                                     {groupNames[groupId] || groupId}
                                                 </div>
-                                                <VisibilityBadge visible={visibility === 'show'} />
+                                                <VisibilityBadge state={visibility} />
                                             </div>
                                         );
                                     })}
@@ -1000,7 +1020,7 @@
                                     <div className="flex items-center gap-4 text-sm text-yim-600 opacity-70">
                                         <span>{(concept === 'A' ? profile?.dataGroups.employment === 'show' : role.categories?.employment) ? 'ABC Bouw B.V.' : '••••••••'}</span>
                                         <span className="text-yim-300">•</span>
-                                        <span>{(concept === 'A' ? profile?.dataGroups.employment === 'show' : role.categories?.employment) ? 'Projectleider' : '••••••••'}</span>
+                                        <span>{(concept === 'A' ? profile?.dataGroups.employment === 'show' : role.categories?.employment) ? 'Onderhoudsmonteur' : '••••••••'}</span>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -1021,14 +1041,24 @@
                                     </svg>
                                 }
                             >
-                                <DataField label="Voornaam" value={personData.personal.firstName} groupId="identity" fieldId="firstName" />
-                                <DataField label="Achternaam" value={personData.personal.lastName} groupId="identity" fieldId="lastName" />
-                                <DataField label="E-mail" value={personData.personal.email} groupId="contact_work" sensitive fieldId="email" />
-                                <DataField label="Telefoon" value={personData.personal.phone} groupId="contact_work" sensitive fieldId="phone" />
-                                <DataField label="Geboortedatum" value={personData.personal.dateOfBirth} groupId="government_id" sensitive fieldId="dob" />
-                                <DataField label="BSN" value={personData.personal.bsn} groupId="government_id" sensitive fieldId="bsn" />
-                                <DataField label="Nationaliteit" value={personData.personal.nationality} groupId="identity" fieldId="nationality" />
-                                <DataField label="Adres" value={personData.personal.address} groupId="address" sensitive fieldId="address" />
+                                {/* identity — Person entity — 'present' teksten exact uit Excel kolom D */}
+                                <DataField label="Voornaam" value={personData.persoon.firstName} groupId="identity" fieldId="firstName" present="Voornaam bekend" />
+                                <DataField label="Tussenvoegsel" value={personData.persoon.lastNamePrefix} groupId="identity" fieldId="lastNamePrefix" present="Tussenvoegsel ingevuld" />
+                                <DataField label="Achternaam" value={personData.persoon.lastName} groupId="identity" fieldId="lastName" present="Achternaam bekend" />
+                                <DataField label="Initialen" value={personData.persoon.initials} groupId="identity" fieldId="initials" present="Initialen ingevuld" />
+                                <DataField label="Volledige naam" value={personData.persoon.fullName} groupId="identity" fieldId="fullName" present="Volledige naam bekend" />
+                                <DataField label="Rol" value={personData.persoon.personRole} groupId="identity" fieldId="personRole" present="Heeft rol toegewezen" />
+                                <DataField label="Taal" value={personData.persoon.languageCode} groupId="identity" fieldId="languageCode" present="Taal gekozen" />
+                                {/* contact_work */}
+                                <DataField label="E-mail" value={personData.persoon.emailAddress} groupId="contact_work" fieldId="emailAddress" present="E-mailadres bekend" />
+                                <DataField label="Telefoon" value={personData.persoon.phoneNumber} groupId="contact_work" fieldId="phoneNumber" present="Telefoonnummer bekend" />
+                                {/* address — Excel: 4 subvelden */}
+                                <DataField label="Straat" value={personData.adres.streetAddress} groupId="address" fieldId="streetAddress" present="Straat bekend" />
+                                <DataField label="Postcode" value={personData.adres.postalCode} groupId="address" fieldId="postalCode" present="Postcode bekend" />
+                                <DataField label="Plaats" value={personData.adres.locality} groupId="address" fieldId="locality" present="Plaats bekend" />
+                                <DataField label="Land" value={personData.adres.countryCode} groupId="address" fieldId="countryCode" present="Landcode bekend" />
+                                {/* government_id — enige Excel-veld: DateOfBirth */}
+                                <DataField label="Geboortedatum" value={personData.persoon.dateOfBirth} groupId="government_id" fieldId="dateOfBirth" present="Heeft geboortedatum (volwassen 18+)" />
                             </DataSection>
 
                             <DataSection
@@ -1040,13 +1070,16 @@
                                     </svg>
                                 }
                             >
-                                <DataField label="Bedrijf" value={personData.employment.company} groupId="employment" fieldId="company" />
-                                <DataField label="KVK Nummer" value={personData.employment.kvkNumber} groupId="employment" fieldId="kvk" />
-                                <DataField label="Medewerker Nr." value={personData.employment.employeeNumber} groupId="employment" fieldId="empNo" />
-                                <DataField label="Functie" value={personData.employment.function} groupId="employment" fieldId="function" />
-                                <DataField label="Afdeling" value={personData.employment.department} groupId="employment" fieldId="dept" />
-                                <DataField label="Contract Type" value={personData.employment.contractType} groupId="employment" fieldId="contract" />
-                                <DataField label="Startdatum" value={personData.employment.startDate} groupId="employment" fieldId="start" />
+                                {/* Person — 'present' teksten exact uit Excel kolom D */}
+                                <DataField label="Personeelsnummer" value={personData.persoon.personnelNumber} groupId="employment" fieldId="personnelNumber" present="Personeelsnummer bekend" />
+                                <DataField label="Status" value={personData.persoon.state} groupId="employment" fieldId="state" present="Status gekozen" />
+                                {/* Werkgever + hoofdaannemer */}
+                                <DataField label="Werkgever" value={personData.werkgever.name} groupId="employment" fieldId="employer" present="Heeft werkgever" />
+                                <DataField label="Hoofdaannemer" value={personData.werkgever.mainContractor} groupId="employment" fieldId="mainContractor" present="Heeft hoofdaannemer" />
+                                <DataField label="KVK-nummer" value={personData.werkgever.chamberOfCommerceNumber} groupId="employment" fieldId="chamberOfCommerceNumber" present="KVK bekend" />
+                                <DataField label="BTW-nummer" value={personData.werkgever.vatRegistrationNumber} groupId="employment" fieldId="vatRegistrationNumber" present="BTW-nummer bekend" />
+                                {/* JobFunction */}
+                                <DataField label="Functie" value={personData.functie.name} groupId="employment" fieldId="jobFunctionName" present="Functienaam bekend" />
                             </DataSection>
 
                             <DataSection
@@ -1058,13 +1091,11 @@
                                     </svg>
                                 }
                             >
-                                <DataField label="VCA Status" value={personData.compliance.vca.status} groupId="compliance" fieldId="vcaStat" />
-                                <DataField label="VCA Geldig tot" value={personData.compliance.vca.expiryDate} groupId="compliance" fieldId="vcaExp" />
-                                <DataField label="VCA Nummer" value={personData.compliance.vca.number} groupId="compliance" fieldId="vcaNum" />
-                                <DataField label="VOG Status" value={personData.compliance.vog.status} groupId="compliance" fieldId="vogStat" />
-                                <DataField label="VOG Geldig tot" value={personData.compliance.vog.expiryDate} groupId="compliance" fieldId="vogExp" />
-                                <DataField label="Safety Training" value={personData.compliance.safety.status} groupId="compliance" fieldId="safety" />
-                                <DataField label="COVID Certificaat" value={personData.compliance.covid.status} groupId="compliance" fieldId="covid" />
+                                {/* Dossier-documenten per Excel — 'present' teksten exact uit Excel kolom D */}
+                                <DataField label="VCA-certificaat" value="PDF + metadata" groupId="compliance" fieldId="vca" present={`Heeft VCA, geldig t/m ${personData.dossier.vca.geldigTot}`} />
+                                <DataField label="BHV-certificaat" value="PDF + metadata" groupId="compliance" fieldId="bhv" present={`Heeft BHV, geldig t/m ${personData.dossier.bhv.geldigTot}`} />
+                                <DataField label="Werkvergunning" value="PDF + metadata" groupId="compliance" fieldId="werkvergunning" present={`Geldig t/m ${personData.dossier.werkvergunning.geldigTot}`} />
+                                <DataField label="A1-document" value="PDF + metadata" groupId="compliance" fieldId="a1" present={`Geldig t/m ${personData.dossier.a1.geldigTot}`} />
                             </DataSection>
 
                             <DataSection
@@ -1076,11 +1107,13 @@
                                     </svg>
                                 }
                             >
-                                <DataField label="Locaties" value={personData.access.sites.join(', ')} groupId="access" fieldId="sites" />
-                                <DataField label="Zones" value={personData.access.zones.join(', ')} groupId="access" fieldId="zones" />
-                                <DataField label="Pas Nummer" value={personData.access.cardNumber} groupId="access" sensitive fieldId="card" />
-                                <DataField label="Geldig tot" value={personData.access.validUntil} groupId="access" fieldId="valid" />
-                                <DataField label="Laatste toegang" value={personData.access.lastAccess} groupId="access" fieldId="last" />
+                                {/* PersonAuthorization — 'present' teksten exact uit Excel kolom D */}
+                                <DataField label="Bron" value={personData.autorisatie.source} groupId="access" fieldId="source" present="Bron-type bekend" />
+                                <DataField label="Type schema" value={personData.autorisatie.scheduleType} groupId="access" fieldId="scheduleType" present="Schema-type bekend" />
+                                <DataField label="Vanaf" value={personData.autorisatie.scheduleFrom} groupId="access" fieldId="scheduleFrom" present="Vanaf-datum bekend" />
+                                <DataField label="Tot" value={personData.autorisatie.scheduleTo} groupId="access" fieldId="scheduleTo" present="Tot-datum bekend (indien)" />
+                                <DataField label="Goedgekeurd door" value={personData.autorisatie.approvedBy} groupId="access" fieldId="approvedBy" present="Goedgekeurd door (audit)" />
+                                <DataField label="Goedgekeurd op" value={personData.autorisatie.approvedOn} groupId="access" fieldId="approvedOn" present="Goedgekeurd op datum" />
                             </DataSection>
                         </div>
 
@@ -1211,6 +1244,7 @@
 
         const visibilityModes = [
             { value: 'hidden', label: 'Verbergen' },
+            { value: 'present', label: 'Aanwezig' },
             { value: 'show', label: 'Tonen' }
         ];
 
@@ -1432,10 +1466,11 @@
 
             const options = [
                 { value: 'show', label: 'Tonen', bgClass: 'bg-emerald-50 border-emerald-200', textClass: 'text-emerald-700', dotClass: 'bg-emerald-500' },
+                { value: 'present', label: 'Aanwezig', bgClass: 'bg-amber-50 border-amber-200', textClass: 'text-amber-700', dotClass: 'bg-amber-500' },
                 { value: 'hidden', label: 'Verborgen', bgClass: 'bg-yim-50 border-yim-200', textClass: 'text-yim-600 opacity-60', dotClass: 'bg-yim-300' }
             ];
 
-            const current = options.find(o => o.value === value) || options[2];
+            const current = options.find(o => o.value === value) || options[options.length - 1];
 
             return (
                 <div className="relative">
@@ -1992,6 +2027,7 @@
                                                 <p className="text-xs text-yim-600 opacity-60">Welke data mag dit profiel zien? · {countVisibleGroups(profileEditForm.dataGroups)}/{dataGroups.length} groepen zichtbaar</p>
                                                 <div className="flex gap-1">
                                                     <button onClick={() => { const u = {}; dataGroups.forEach(g => u[g.id] = 'hidden'); setProfileEditForm(prev => ({ ...prev, dataGroups: u })); }} className="px-3 py-1.5 text-xs font-medium text-yim-600 opacity-70 bg-white border border-yim-200 hover:bg-yim-100 rounded-md transition-colors">Alles verbergen</button>
+                                                    <button onClick={() => { const u = {}; dataGroups.forEach(g => u[g.id] = 'present'); setProfileEditForm(prev => ({ ...prev, dataGroups: u })); }} className="px-3 py-1.5 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 hover:bg-amber-100 rounded-md transition-colors">Alles aanwezig</button>
                                                     <button onClick={() => { const u = {}; dataGroups.forEach(g => u[g.id] = 'show'); setProfileEditForm(prev => ({ ...prev, dataGroups: u })); }} className="px-3 py-1.5 text-xs font-medium text-yim-600 opacity-70 bg-yim-100 hover:bg-yim-200 rounded-md transition-colors">Alles tonen</button>
                                                 </div>
                                             </div>
@@ -2072,6 +2108,7 @@
                                                 </div>
                                                 <div className="flex gap-1 bg-white rounded-lg border border-yim-200 p-0.5">
                                                     <button onClick={() => { const u = {}; dossierComponents.forEach(c => u[c.id] = 'show'); setProfileEditForm(prev => ({ ...prev, dossierComponents: u })); }} className="px-2.5 py-1 text-xs font-medium text-yim-600 opacity-70 hover:bg-yim-100 rounded transition-colors">Tonen</button>
+                                                    <button onClick={() => { const u = {}; dossierComponents.forEach(c => u[c.id] = 'present'); setProfileEditForm(prev => ({ ...prev, dossierComponents: u })); }} className="px-2.5 py-1 text-xs font-medium text-amber-700 hover:bg-amber-100 rounded transition-colors">Aanwezig</button>
                                                     <button onClick={() => { const u = {}; dossierComponents.forEach(c => u[c.id] = 'hidden'); setProfileEditForm(prev => ({ ...prev, dossierComponents: u })); }} className="px-2.5 py-1 text-xs font-medium text-yim-600 opacity-70 hover:bg-yim-100 rounded transition-colors">Geen</button>
                                                 </div>
                                             </div>
@@ -2927,21 +2964,37 @@
                                                     <div>
                                                         <p className="text-xs font-medium text-yim-600 mb-2">Data-groepen</p>
                                                         <div className="flex flex-wrap gap-1">
-                                                            {dataGroups.map(g => (
-                                                                <span key={g.id} className={`px-2 py-0.5 text-xs rounded ${linkedProfile.dataGroups[g.id] === 'show' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-yim-100 text-yim-600 opacity-50 border border-yim-200'}`}>
-                                                                    {g.name.split(' ')[0]}
-                                                                </span>
-                                                            ))}
+                                                            {dataGroups.map(g => {
+                                                                const v = linkedProfile.dataGroups[g.id];
+                                                                const cls = v === 'show'
+                                                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                                                    : v === 'present'
+                                                                    ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                                                    : 'bg-yim-100 text-yim-600 opacity-50 border border-yim-200';
+                                                                return (
+                                                                    <span key={g.id} className={`px-2 py-0.5 text-xs rounded ${cls}`}>
+                                                                        {g.name.split(' ')[0]}
+                                                                    </span>
+                                                                );
+                                                            })}
                                                         </div>
                                                     </div>
                                                     <div>
                                                         <p className="text-xs font-medium text-yim-600 mb-2">Dossier componenten</p>
                                                         <div className="flex flex-wrap gap-1">
-                                                            {dossierComponents.map(c => (
-                                                                <span key={c.id} className={`px-2 py-0.5 text-xs rounded ${linkedProfile.dossierComponents[c.id] === 'show' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-yim-100 text-yim-600 opacity-50 border border-yim-200'}`}>
-                                                                    {c.name.split(' ')[0]}
-                                                                </span>
-                                                            ))}
+                                                            {dossierComponents.map(c => {
+                                                                const v = linkedProfile.dossierComponents[c.id];
+                                                                const cls = v === 'show'
+                                                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                                                    : v === 'present'
+                                                                    ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                                                    : 'bg-yim-100 text-yim-600 opacity-50 border border-yim-200';
+                                                                return (
+                                                                    <span key={c.id} className={`px-2 py-0.5 text-xs rounded ${cls}`}>
+                                                                        {c.name.split(' ')[0]}
+                                                                    </span>
+                                                                );
+                                                            })}
                                                         </div>
                                                     </div>
                                                 </div>
