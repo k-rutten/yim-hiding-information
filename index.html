@@ -187,10 +187,10 @@
 
         // ============ CONCEPT C: Sensitivity Levels ============
         const SENSITIVITY_LEVELS = [
-            { id: 'minimal', name: 'Minimaal', level: 1, description: 'Alleen basisidentificatie', color: '#9CA3AF' },
-            { id: 'operational', name: 'Operationeel', level: 2, description: 'Basis + operationele data', color: '#10B981' },
-            { id: 'standard', name: 'Standaard', level: 3, description: 'Inclusief gevoelige gegevens', color: '#F59E0B' },
-            { id: 'full', name: 'Volledig', level: 4, description: 'Alle data incl. zeer gevoelig', color: '#EF4444' }
+            { id: 'minimal', name: 'Geen', level: 1, description: 'Alleen basisidentificatie', color: '#10B981' },
+            { id: 'operational', name: 'Basis', level: 2, description: 'Basis + operationele data', color: '#10B981' },
+            { id: 'standard', name: 'Gevoelig', level: 3, description: 'Inclusief gevoelige gegevens', color: '#F59E0B' },
+            { id: 'full', name: 'Zeer gevoelig', level: 4, description: 'Alle data incl. zeer gevoelig', color: '#EF4444' }
         ];
 
         const CATEGORY_MIN_LEVEL = {
@@ -2661,16 +2661,22 @@
                                         </div>
                                     </div>
 
-                                    {/* ── Card 1: Data-inzage with visual slider (V3) or compact header (V4) ── */}
+                                    {/* ── Card 1: Afgeleide data-inzage ── */}
                                     <div className="bg-white rounded-lg border border-yim-200 overflow-hidden">
-                                        <div className="px-5 py-3">
-                                            <h3 className="text-lg font-bold text-yim-700" style={{ fontFamily: 'Nunito, sans-serif' }}>Data inzage</h3>
-                                            <p className="text-xs text-yim-600 opacity-60 mt-0.5">Wiens data mag deze rol bekijken?</p>
+                                        <div className="px-5 py-4 border-b border-yim-100">
+                                            <h3 className="text-lg font-bold text-yim-700" style={{ fontFamily: 'Nunito, sans-serif' }}>Afgeleide data-inzage</h3>
+                                            <p className="text-xs text-yim-600 opacity-70 mt-1 leading-relaxed">De velden worden automatisch bepaald op basis van de geconfigureerde rol, maar je kan handmatig aanpassingen maken mocht dit niet toereikend zijn. Selecteer hier de categorie en/of velden die je wilt tonen/verbergen.</p>
                                         </div>
 
-                                        {/* Inzageniveau label + tags */}
-                                        <div className="px-5 pb-2 flex items-center gap-2">
-                                            <label className="text-sm font-semibold text-yim-700" style={{ fontFamily: 'Nunito, sans-serif' }}>Inzageniveau</label>
+                                        {/* Risico-inzage label + badge */}
+                                        <div className="px-5 pt-4 pb-2 flex items-center gap-2">
+                                            <div>
+                                                <label className="text-sm font-semibold text-yim-700 block" style={{ fontFamily: 'Nunito, sans-serif' }}>Risico-inzage</label>
+                                                <p className="text-xs text-yim-600 opacity-60 mt-0.5">Gevoeligheidsniveau van actieve categorieën</p>
+                                            </div>
+                                            <div className="flex-1"></div>
+                                            {isSuggested && <span className="text-xs text-purple-600 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">Voorgesteld</span>}
+                                            {exCount > 0 && <span className="text-xs text-yim-orange bg-yim-orange/10 px-2 py-0.5 rounded border border-yim-orange/20">{exCount} uitzondering{exCount !== 1 ? 'en' : ''}</span>}
                                             <div className="flex-1"></div>
                                             {isSuggested && <span className="text-xs text-purple-600 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">Voorgesteld</span>}
                                             {exCount > 0 && <span className="text-xs text-yim-orange bg-yim-orange/10 px-2 py-0.5 rounded border border-yim-orange/20">{exCount} uitzondering{exCount !== 1 ? 'en' : ''}</span>}
